@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}UNESCO Heritage Sites - ExploreIndia{% endblock %}
+
+{% block content %}
+<div class="container mt-4 pt-3">
+    <div class="row mb-5">
+        <div class="col text-center">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb justify-content-center">
+                    <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+                    <li class="breadcrumb-item active">Heritage Sites</li>
+                </ol>
+            </nav>
+            <h1 class="display-4 fw-bold text-gradient">🏛️ UNESCO Heritage Sites</h1>
+            <p class="lead text-muted">Explore India's rich cultural and historical heritage recognized by UNESCO</p>
+        </div>
+    </div>
+
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card heritage-card border-0">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h3 class="card-title">India's Cultural Legacy</h3>
+                            <p class="card-text">
+                                India is home to 40 UNESCO World Heritage Sites, including cultural sites like the Ajanta Caves, 
+                                historical monuments like Elephanta Caves, and natural wonders. These sites represent the incredible 
+                                diversity and rich history of Indian civilization.
+                            </p>
+                            <div class="row text-center mt-4">
+                                <div class="col-4">
+                                    <h4 class="text-gradient">40+</h4>
+                                    <small>UNESCO Sites</small>
+                                </div>
+                                <div class="col-4">
+                                    <h4 class="text-gradient">3000+</h4>
+                                    <small>Years of History</small>
+                                </div>
+                                <div class="col-4">
+                                    <h4 class="text-gradient">28</h4>
+                                    <small>States Covered</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <i class="fas fa-landmark fa-6x heritage-badge"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        {% if destinations %}
+            {% for destination in destinations %}
+            <div class="col-lg-4 col-md-6">
+                <div class="card destination-card heritage-card h-100">
+                    <div class="position-relative">
+                        {% if destination.image_url %}
+                        <img src="{{ destination.image_url }}" 
+                             class="destination-image-large" 
+                             alt="{{ destination.name }}"
+                             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        {% endif %}
+                        <div class="image-placeholder image-placeholder-large {% if destination.image_url %}d-none{% else %}d-flex{% endif %}">
+                            <div class="text-center w-100">
+                                <i class="fas fa-landmark fa-2x mb-2 d-block"></i>
+                                <span>{{ destination.name }}</span>
+                            </div>
+                        </div>
+                        <span class="country-badge badge bg-dark">{{ destination.country }}</span>
+                        <span class="category-badge badge heritage-badge">UNESCO</span>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">{{ destination.name }}</h5>
+                        <p class="card-text text-muted">{{ destination.famous_for[:120] }}...</p>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div>
+                                <i class="fas fa-map-marker-alt text-primary me-1"></i>
+                                <small class="text-muted">{{ destination.location }}</small>
+                            </div>
+                            <div class="rating">
+                                {% for i in range(5) %}
+                                    <i class="fas fa-star {% if i < destination.rating|int %}text-warning{% else %}text-muted{% endif %}"></i>
+                                {% endfor %}
+                                <small class="text-muted ms-1">{{ destination.rating }}</small>
+                            </div>
+                        </div>
+                        {% if destination.best_time_to_visit %}
+                        <div class="mb-2">
+                            <small class="text-muted">
+                                <i class="fas fa-calendar-alt me-1"></i>
+                                Best time: {{ destination.best_time_to_visit }}
+                            </small>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <a href="{{ url_for('destination_detail', id=destination.id) }}" class="btn btn-heritage w-100">
+                            Explore Heritage <i class="fas fa-arrow-right ms-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12 text-center py-5">
+                <i class="fas fa-landmark fa-3x text-muted mb-3"></i>
+                <h4 class="text-muted">No heritage sites found</h4>
+                <p class="text-muted">More heritage sites will be added soon</p>
+                <a href="{{ url_for('destinations') }}" class="btn btn-primary">Explore All Destinations</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

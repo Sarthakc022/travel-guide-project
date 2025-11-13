@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}Travel Planning Tools - ExploreIndia{% endblock %}
+
+{% block content %}
+<div class="container mt-4 pt-3">
+    <div class="row mb-5">
+        <div class="col text-center">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb justify-content-center">
+                    <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+                    <li class="breadcrumb-item active">Travel Tools</li>
+                </ol>
+            </nav>
+            <h1 class="display-4 fw-bold text-gradient">🛠️ Travel Planning Tools</h1>
+            <p class="lead text-muted">Everything you need to plan the perfect trip</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-4 col-md-6">
+            <div class="card border-0 shadow-soft h-100 text-center">
+                <div class="card-body p-4">
+                    <div class="feature-icon mx-auto mb-3">
+                        <i class="fas fa-list-check"></i>
+                    </div>
+                    <h4 class="card-title">Packing Checklist</h4>
+                    <p class="card-text text-muted">
+                        Smart packing lists tailored to your destination type and season. Never forget essential items again.
+                    </p>
+                    <div class="mt-4">
+                        <a href="{{ url_for('checklist') }}" class="btn btn-primary">
+                            Create Checklist <i class="fas fa-arrow-right ms-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6">
+            <div class="card border-0 shadow-soft h-100 text-center">
+                <div class="card-body p-4">
+                    <div class="feature-icon mx-auto mb-3">
+                        <i class="fas fa-sticky-note"></i>
+                    </div>
+                    <h4 class="card-title">Travel Notes</h4>
+                    <p class="card-text text-muted">
+                        Keep all your travel plans, ideas, and important information organized in one place.
+                    </p>
+                    <div class="mt-4">
+                        <a href="{{ url_for('notes') }}" class="btn btn-primary">
+                            Take Notes <i class="fas fa-arrow-right ms-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6">
+            <div class="card border-0 shadow-soft h-100 text-center">
+                <div class="card-body p-4">
+                    <div class="feature-icon mx-auto mb-3">
+                        <i class="fas fa-map-marked-alt"></i>
+                    </div>
+                    <h4 class="card-title">Interactive Maps</h4>
+                    <p class="card-text text-muted">
+                        Explore destinations with detailed maps, get directions, and find nearby attractions.
+                    </p>
+                    <div class="mt-4">
+                        <a href="{{ url_for('destinations') }}" class="btn btn-primary">
+                            Explore Maps <i class="fas fa-arrow-right ms-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card border-0 bg-light">
+                <div class="card-body p-5">
+                    <h3 class="card-title text-center mb-4">Smart Travel Planning Tips</h3>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="d-flex mb-3">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-lightbulb text-warning fa-2x"></i>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h6>Plan in Advance</h6>
+                                    <p class="text-muted mb-0">Book flights and accommodation 2-3 months early for best prices</p>
+                                </div>
+                            </div>
+                            <div class="d-flex mb-3">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-passport text-primary fa-2x"></i>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h6>Document Preparation</h6>
+                                    <p class="text-muted mb-0">Keep digital copies of important documents and check visa requirements</p>
+                                </div>
+                            </div>
+                            <div class="d-flex mb-3">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-suitcase-rolling text-success fa-2x"></i>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h6>Pack Smart</h6>
+                                    <p class="text-muted mb-0">Use packing cubes and follow the 5-4-3-2-1 rule for efficient packing</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex mb-3">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-map text-info fa-2x"></i>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h6>Research Destinations</h6>
+                                    <p class="text-muted mb-0">Learn about local customs, transportation, and must-see attractions</p>
+                                </div>
+                            </div>
+                            <div class="d-flex mb-3">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-shield-alt text-danger fa-2x"></i>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h6>Safety First</h6>
+                                    <p class="text-muted mb-0">Share itinerary with family and know emergency contacts</p>
+                                </div>
+                            </div>
+                            <div class="d-flex mb-3">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-heart text-danger fa-2x"></i>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h6>Stay Flexible</h6>
+                                    <p class="text-muted mb-0">Allow for spontaneous experiences while having a basic plan</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

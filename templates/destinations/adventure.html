@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% import "_image_helpers.html" as helpers %}
+
+{% block title %}Adventure Destinations{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+  <h1 class="mb-4 text-center">⛰️ Adventure Destinations</h1>
+
+  <div class="row">
+    {% for destination in destinations %}
+      <div class="col-md-4 mb-4">
+        <div class="card h-100 shadow-sm">
+          {% if destination.image_url %}
+            <img src="{{ helpers.img_src(destination.image_url) }}"
+                 class="card-img-top"
+                 alt="{{ destination.name }}"
+                 loading="lazy"
+                 onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=900&q=60'">
+          {% else %}
+            <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height:200px;">
+              <span class="text-muted">No Image</span>
+            </div>
+          {% endif %}
+          <div class="card-body d-flex flex-column">
+            <h5 class="card-title">{{ destination.name }}</h5>
+            <p class="card-text text-truncate">{{ destination.description }}</p>
+            <a href="{{ url_for('destination_detail', id=destination.id) }}" class="btn btn-outline-primary mt-auto">See More</a>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

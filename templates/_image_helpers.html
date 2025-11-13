@@ -1,0 +1,20 @@
+{# travel_guide/templates/_image_helpers.html
+   Jinja macro to safely handle both local and external image URLs
+#}
+
+{% macro img_src(image_url) -%}
+  {%- if not image_url -%}
+    {{ '' }}
+  {%- elif image_url.startswith('http') or image_url.startswith('https') -%}
+    {{ image_url }}
+  {%- elif image_url.startswith('/') -%}
+    {{ image_url }}
+  {%- else -%}
+    {# handle "static/images/..." or "images/..." #}
+    {%- set filename = image_url %}
+    {%- if filename.startswith('static/') -%}
+      {%- set filename = filename.split('static/', 1)[1] %}
+    {%- endif -%}
+    {{ url_for('static', filename=filename) }}
+  {%- endif -%}
+{%- endmacro %}

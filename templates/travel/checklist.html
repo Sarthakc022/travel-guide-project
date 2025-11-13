@@ -1,0 +1,476 @@
+{% extends "base.html" %}
+
+{% block title %}Packing Checklist - ExploreIndia{% endblock %}
+
+{% block extra_css %}
+<style>
+    .checklist-container {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+    
+    .checklist-header {
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: white;
+        padding: 30px;
+    }
+    
+    .checklist-section {
+        border-bottom: 1px solid #e9ecef;
+        padding: 25px;
+    }
+    
+    .checklist-item {
+        display: flex;
+        align-items: center;
+        padding: 12px 0;
+        border-bottom: 1px solid #f8f9fa;
+    }
+    
+    .checklist-item.checked {
+        opacity: 0.7;
+        text-decoration: line-through;
+        color: #6c757d;
+    }
+    
+    .progress-container {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .manual-add-section {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 20px;
+        margin-top: 20px;
+    }
+    
+    @media print {
+        .no-print { display: none !important; }
+        .checklist-container { box-shadow: none; border: 1px solid #ddd; }
+        .btn { display: none !important; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4 pt-3">
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="display-5 fw-bold text-gradient">🎒 Smart Packing Checklist</h1>
+            <p class="lead text-muted">Create, customize, and print your perfect packing list</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="checklist-container">
+                <div class="checklist-header">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h3 class="mb-3">Create Your Packing List</h3>
+                            <p class="mb-0">Select destination type and season for smart recommendations</p>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="row g-2">
+                                <div class="col-12">
+                                    <select class="form-select" id="destinationType">
+                                        <option value="">Select Type</option>
+                                        <option value="beach">🏖️ Beach</option>
+                                        <option value="mountain">🏔️ Mountain</option>
+                                        <option value="city">🏙️ City</option>
+                                        <option value="adventure">🧗 Adventure</option>
+                                    </select>
+                                </div>
+                                <div class="col-12">
+                                    <select class="form-select" id="season">
+                                        <option value="">Select Season</option>
+                                        <option value="summer">☀️ Summer</option>
+                                        <option value="winter">❄️ Winter</option>
+                                        <option value="monsoon">🌧️ Monsoon</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="progress-container">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h5 class="mb-2">Packing Progress</h5>
+                            <div class="progress" style="height: 12px;">
+                                <div class="progress-bar bg-success" role="progressbar" style="width: 0%" id="progressBar"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <span id="progressText">0% Complete</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="checklistSections">
+                    <div class="text-center py-5">
+                        <i class="fas fa-suitcase fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">Select destination type and season to start</h5>
+                    </div>
+                </div>
+
+                <!-- Manual Add Section -->
+                <div class="manual-add-section no-print">
+                    <h5 class="mb-3">
+                        <i class="fas fa-plus-circle text-success me-2"></i>
+                        Add Custom Items
+                    </h5>
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-8">
+                            <input type="text" class="form-control" id="customItemInput" placeholder="Enter item name...">
+                        </div>
+                        <div class="col-md-4">
+                            <button class="btn btn-success w-100" onclick="addCustomItem()">
+                                <i class="fas fa-plus me-2"></i>Add Item
+                            </button>
+                        </div>
+                    </div>
+                    <div id="customItemsList"></div>
+                </div>
+
+                <!-- Save Section -->
+                <div class="checklist-section no-print">
+                    <h5 class="mb-3">
+                        <i class="fas fa-save text-primary me-2"></i>
+                        Save Your Checklist
+                    </h5>
+                    <div class="row g-2">
+                        <div class="col-md-8">
+                            <input type="text" class="form-control" id="checklistName" placeholder="Name your checklist (e.g., Goa Trip)">
+                        </div>
+                        <div class="col-md-4">
+                            <button class="btn btn-primary w-100" onclick="saveChecklist()">
+                                <i class="fas fa-save me-2"></i>Save Checklist
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Print Section -->
+                <div class="checklist-section no-print">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <button class="btn btn-outline-info w-100" onclick="window.print()">
+                                <i class="fas fa-print me-2"></i>Print Checklist
+                            </button>
+                        </div>
+                        <div class="col-md-6">
+                            <button class="btn btn-outline-secondary w-100" onclick="resetChecklist()">
+                                <i class="fas fa-redo me-2"></i>Reset
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Saved Checklists Sidebar -->
+        <div class="col-lg-4">
+            <div class="card shadow-soft">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-history me-2"></i>Saved Checklists</h5>
+                </div>
+                <div class="card-body">
+                    {% if checklists %}
+                        {% for checklist in checklists %}
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <h6>{{ checklist.checklist_name or "My Checklist" }}</h6>
+                                <small class="text-muted d-block">
+                                    {{ checklist.destination_type|title if checklist.destination_type else "No type" }} • 
+                                    {{ checklist.season|title if checklist.season else "No season" }}
+                                </small>
+                                <small class="text-muted">
+                                    Created: {{ checklist.created_at.strftime('%b %d, %Y') }}
+                                </small>
+                                <div class="mt-2">
+                                    <a href="{{ url_for('view_checklist', checklist_id=checklist.id) }}" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-eye me-1"></i>View
+                                    </a>
+                                    <form method="POST" action="{{ url_for('delete_checklist', checklist_id=checklist.id) }}" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this checklist?')">
+                                            <i class="fas fa-trash me-1"></i>Delete
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-3">
+                            <i class="fas fa-inbox fa-2x text-muted mb-2"></i>
+                            <p class="text-muted mb-0">No saved checklists yet</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentChecklist = {
+    destinationType: '',
+    season: '',
+    items: {},
+    customItems: []
+};
+
+document.getElementById('destinationType').addEventListener('change', updateChecklist);
+document.getElementById('season').addEventListener('change', updateChecklist);
+
+function updateChecklist() {
+    const destinationType = document.getElementById('destinationType').value;
+    const season = document.getElementById('season').value;
+    
+    if (!destinationType || !season) return;
+    
+    currentChecklist.destinationType = destinationType;
+    currentChecklist.season = season;
+    
+    document.getElementById('checklistSections').innerHTML = `
+        <div class="text-center py-4">
+            <div class="spinner-border text-primary mb-3"></div>
+            <p>Loading smart recommendations...</p>
+        </div>
+    `;
+    
+    fetch(`/api/checklist-items?type=${destinationType}&season=${season}`)
+        .then(response => response.json())
+        .then(data => {
+            displayChecklistSections(data);
+            updateProgress();
+        });
+}
+
+function displayChecklistSections(sections) {
+    let html = '';
+    
+    for (const [category, items] of Object.entries(sections)) {
+        html += `
+            <div class="checklist-section">
+                <h5 class="mb-3">
+                    <i class="${getCategoryIcon(category)} me-2"></i>
+                    ${getCategoryTitle(category)}
+                </h5>
+                <div class="checklist-items">
+        `;
+        
+        items.forEach(item => {
+            const itemId = `item-${category}-${item.name.replace(/[^a-zA-Z0-9]/g, '-')}`;
+            currentChecklist.items[itemId] = {
+                name: item.name,
+                category: category,
+                checked: item.checked
+            };
+            
+            html += `
+                <div class="checklist-item ${item.checked ? 'checked' : ''}">
+                    <input type="checkbox" id="${itemId}" ${item.checked ? 'checked' : ''} 
+                           onchange="toggleItem('${itemId}')" style="transform: scale(1.3); margin-right: 15px;">
+                    <label for="${itemId}" class="flex-grow-1">${item.name}</label>
+                </div>
+            `;
+        });
+        
+        html += `
+                </div>
+            </div>
+        `;
+    }
+    
+    document.getElementById('checklistSections').innerHTML = html;
+}
+
+function toggleItem(itemId) {
+    const checkbox = document.getElementById(itemId);
+    const itemElement = checkbox.parentElement;
+    
+    currentChecklist.items[itemId].checked = checkbox.checked;
+    
+    if (checkbox.checked) {
+        itemElement.classList.add('checked');
+    } else {
+        itemElement.classList.remove('checked');
+    }
+    
+    updateProgress();
+}
+
+function updateProgress() {
+    const allItems = {...currentChecklist.items, ...currentChecklist.customItems};
+    const totalItems = Object.keys(allItems).length;
+    const checkedItems = Object.values(allItems).filter(item => item.checked).length;
+    const progress = totalItems > 0 ? Math.round((checkedItems / totalItems) * 100) : 0;
+    
+    document.getElementById('progressBar').style.width = `${progress}%`;
+    document.getElementById('progressText').textContent = `${progress}% Complete`;
+}
+
+function addCustomItem() {
+    const input = document.getElementById('customItemInput');
+    const itemText = input.value.trim();
+    
+    if (!itemText) {
+        alert('Please enter an item name');
+        return;
+    }
+    
+    const itemId = `custom-${Date.now()}`;
+    currentChecklist.customItems[itemId] = {
+        name: itemText,
+        category: 'custom',
+        checked: false
+    };
+    
+    const customItemsList = document.getElementById('customItemsList');
+    const itemElement = document.createElement('div');
+    itemElement.className = 'checklist-item';
+    itemElement.innerHTML = `
+        <input type="checkbox" id="${itemId}" onchange="toggleCustomItem('${itemId}')" 
+               style="transform: scale(1.3); margin-right: 15px;">
+        <label for="${itemId}" class="flex-grow-1">${itemText}</label>
+        <button class="btn btn-sm btn-outline-danger ms-2" onclick="removeCustomItem('${itemId}')">
+            <i class="fas fa-times"></i>
+        </button>
+    `;
+    
+    customItemsList.appendChild(itemElement);
+    input.value = '';
+    updateProgress();
+}
+
+function toggleCustomItem(itemId) {
+    const checkbox = document.getElementById(itemId);
+    const itemElement = checkbox.parentElement;
+    
+    currentChecklist.customItems[itemId].checked = checkbox.checked;
+    
+    if (checkbox.checked) {
+        itemElement.classList.add('checked');
+    } else {
+        itemElement.classList.remove('checked');
+    }
+    
+    updateProgress();
+}
+
+function removeCustomItem(itemId) {
+    delete currentChecklist.customItems[itemId];
+    document.getElementById(itemId).parentElement.remove();
+    updateProgress();
+}
+
+function saveChecklist() {
+    if (!currentChecklist.destinationType || !currentChecklist.season) {
+        alert('Please select destination type and season first');
+        return;
+    }
+    
+    const checklistName = document.getElementById('checklistName').value.trim();
+    if (!checklistName) {
+        alert('Please enter a name for your checklist');
+        return;
+    }
+    
+    const allItems = {...currentChecklist.items, ...currentChecklist.customItems};
+    const itemsData = {};
+    
+    // Organize items by category
+    Object.values(allItems).forEach(item => {
+        if (!itemsData[item.category]) {
+            itemsData[item.category] = [];
+        }
+        itemsData[item.category].push({
+            name: item.name,
+            checked: item.checked
+        });
+    });
+    
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = '/checklist';
+    
+    const typeInput = document.createElement('input');
+    typeInput.name = 'destination_type';
+    typeInput.value = currentChecklist.destinationType;
+    
+    const seasonInput = document.createElement('input');
+    seasonInput.name = 'season';
+    seasonInput.value = currentChecklist.season;
+    
+    const nameInput = document.createElement('input');
+    nameInput.name = 'checklist_name';
+    nameInput.value = checklistName;
+    
+    const itemsInput = document.createElement('input');
+    itemsInput.name = 'items';
+    itemsInput.value = JSON.stringify(itemsData);
+    
+    form.appendChild(typeInput);
+    form.appendChild(seasonInput);
+    form.appendChild(nameInput);
+    form.appendChild(itemsInput);
+    document.body.appendChild(form);
+    form.submit();
+}
+
+function resetChecklist() {
+    if (confirm('Reset the current checklist? This will clear all items.')) {
+        currentChecklist = { destinationType: '', season: '', items: {}, customItems: {} };
+        document.getElementById('checklistSections').innerHTML = `
+            <div class="text-center py-5">
+                <i class="fas fa-suitcase fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">Select destination type and season to start</h5>
+            </div>
+        `;
+        document.getElementById('customItemsList').innerHTML = '';
+        document.getElementById('checklistName').value = '';
+        document.getElementById('destinationType').value = '';
+        document.getElementById('season').value = '';
+        updateProgress();
+    }
+}
+
+function getCategoryIcon(category) {
+    const icons = {
+        'essentials': 'fas fa-key',
+        'clothing': 'fas fa-tshirt',
+        'toiletries': 'fas fa-soap',
+        'special': 'fas fa-star',
+        'seasonal': 'fas fa-cloud-sun',
+        'documents': 'fas fa-passport',
+        'electronics': 'fas fa-laptop',
+        'health': 'fas fa-first-aid'
+    };
+    return icons[category] || 'fas fa-cube';
+}
+
+function getCategoryTitle(category) {
+    const titles = {
+        'essentials': 'Essential Items',
+        'clothing': 'Clothing & Apparel',
+        'toiletries': 'Toiletries & Personal Care',
+        'special': 'Specialized Gear',
+        'seasonal': 'Seasonal Items',
+        'documents': 'Travel Documents',
+        'electronics': 'Electronics & Gadgets',
+        'health': 'Health & Safety'
+    };
+    return titles[category] || category;
+}
+</script>
+{% endblock %}

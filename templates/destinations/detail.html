@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+{% import "_image_helpers.html" as helpers %}
+{% block title %}{{ destination.name }} - Discover{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+  .destination-hero {
+    height: 48vh;
+    background: linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.35)),
+              {% if destination.image_url %}url('{{ helpers.img_src(destination.image_url) }}'){% else %}var(--primary-color){% endif %};
+    background-size: cover;
+    background-position: center;
+    display:flex; align-items:flex-end; color:#fff; padding:24px 0;
+  }
+  .hero-inner { background: rgba(0,0,0,0.35); padding:18px; border-radius:8px; }
+  .info-card { background:#fff; border-radius:12px; padding:18px; box-shadow:0 6px 20px rgba(0,0,0,0.06); margin-bottom:18px; }
+  .gallery img { border-radius:8px; object-fit:cover; width:100%; height:100%; }
+  .comment-box textarea { resize:vertical; min-height:80px; }
+  .like-btn { cursor:pointer; border:none; background:transparent; font-size:1rem; color:#e74c3c; }
+  .small-muted { font-size:0.85rem; color:#666; }
+  #map { height:320px; border-radius:10px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="destination-hero">
+  <div class="container">
+    <div class="hero-inner">
+      <h1 class="h3 mb-0">{{ destination.name }}</h1>
+      <p class="small-muted mb-0">{{ destination.location }}</p>
+    </div>
+  </div>
+</section>
+
+<div class="container my-4">
+  <div class="row">
+
+    <div class="col-lg-8">
+      <div class="info-card">
+        <h4>Overview</h4>
+        <p class="lead">{{ destination.description }}</p>
+
+        <div class="row">
+          <div class="col-md-6">
+            <p><strong>Best time:</strong> {{ destination.best_time_to_visit or 'Any time' }}</p>
+            <p><strong>Famous for:</strong> {{ destination.famous_for or '—' }}</p>
+          </div>
+          <div class="col-md-6">
+            <p><strong>Things to do:</strong> {{ destination.things_to_do or '—' }}</p>
+            <p><strong>Tips:</strong> {{ destination.travel_tips or '—' }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-card gallery">
+        <h5>Gallery</h5>
+        <div class="row g-3">
+          <div class="col-12 mb-2">
+            {% if destination.image_url %}
+              <img src="{{ helpers.img_src(destination.image_url) }}" alt="{{ destination.name }}" class="img-fluid rounded"
+                   onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=900&q=60'">
+            {% else %}
+              <div class="bg-light p-5 text-center rounded">No image available</div>
+            {% endif %}
+          </div>
+
+          {% if destination.extra_images %}
+            {% for eimg in destination.extra_images %}
+              <div class="col-md-6">
+                <img src="{{ helpers.img_src(eimg) }}" alt="img" class="rounded" style="height:180px; width:100%; object-fit:cover;"
+                     onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=900&q=60'">
+              </div>
+            {% endfor %}
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="info-card">
+        <h5>Community Comments</h5>
+
+        {# Comment form for logged-in users #}
+        {% if current_user.is_authenticated %}
+          <form id="commentForm" method="POST" action="{{ url_for('destination_detail', id=destination.id) }}">
+            <div class="mb-2">
+              <textarea name="comment" class="form-control comment-box" placeholder="Share your experience..." required></textarea>
+            </div>
+            <div class="d-flex gap-2">
+              <button class="btn btn-primary" type="submit">Post comment</button>
+              <small class="text-muted align-self-center">You are posting as <strong>{{ current_user.username }}</strong></small>
+            </div>
+          </form>
+        {% else %}
+          <p><a href="{{ url_for('login') }}">Login</a> or <a href="{{ url_for('register') }}">Register</a> to post a comment.</p>
+        {% endif %}
+
+        <hr>
+
+        <div id="commentsList">
+          {% if comments %}
+            {% for c in comments %}
+              <div class="mb-3 p-2 border rounded">
+                <div class="d-flex justify-content-between">
+                  <div>
+                    <strong>{{ c.user.username if c.user else 'User' }}</strong>
+                    <div class="small-muted">{{ c.timestamp.strftime('%Y-%m-%d %H:%M') }}</div>
+                  </div>
+                  <div>
+                    <button class="like-btn" data-comment-id="{{ c.id }}">
+                      ❤️ <span class="like-count" id="likes-{{ c.id }}">{{ c.likes or 0 }}</span>
+                    </button>
+                  </div>
+                </div>
+                <p class="mt-2 mb-0">{{ c.content }}</p>
+              </div>
+            {% endfor %}
+          {% else %}
+            <p class="text-muted">No comments yet. Be the first to share!</p>
+          {% endif %}
+        </div>
+      </div>
+
+    </div> <!-- /col-lg-8 -->
+
+    <div class="col-lg-4">
+      <div class="info-card">
+        <h5>Details & Tools</h5>
+        <p><strong>Category:</strong> {{ destination.category or '—' }}</p>
+        <p><strong>Country:</strong> {{ destination.country or '—' }}</p>
+        {% if destination.heritage_site %}
+          <p><span class="badge bg-warning">UNESCO</span></p>
+        {% endif %}
+
+        <hr>
+        <h6>Personal Notes</h6>
+        {% if current_user.is_authenticated %}
+          <form method="POST" action="{{ url_for('save_note', id=destination.id) }}">
+            <div class="mb-2">
+              <textarea name="note" class="form-control" placeholder="Save personal note..." required>{{ user_note.content if user_note else '' }}</textarea>
+            </div>
+            <button class="btn btn-outline-primary w-100">Save Note</button>
+          </form>
+        {% else %}
+          <p class="small-muted">Login to save notes about this place.</p>
+        {% endif %}
+      </div>
+
+      <div class="info-card">
+        <h6>Map</h6>
+        <div id="map"></div>
+      </div>
+
+      {% if similar_destinations %}
+      <div class="info-card">
+        <h6>Similar destinations</h6>
+        {% for sd in similar_destinations %}
+          <div class="mb-2">
+            <strong>{{ sd.name }}</strong><br>
+            <small class="text-muted">{{ sd.location }}</small><br>
+            <a href="{{ url_for('destination_detail', id=sd.id) }}" class="btn btn-sm btn-outline-primary mt-1">Open</a>
+          </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{{ url_for('static', filename='js/comments.js') }}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Map init
+  try {
+    const lat = parseFloat({{ destination.latitude or 20.5937 }});
+    const lng = parseFloat({{ destination.longitude or 78.9629 }});
+    const map = L.map('map').setView([lat, lng], 10);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution:'© OpenStreetMap' }).addTo(map);
+    L.marker([lat, lng]).addTo(map).bindPopup('{{ destination.name }}');
+  } catch(e) {
+    console.error('map error', e);
+  }
+
+  // hook like buttons
+  document.querySelectorAll('.like-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.commentId;
+      fetch("{{ url_for('like_comment') }}", {
+        method:'POST',
+        headers:{ 'Content-Type':'application/json' , 'X-CSRFToken': '{{ csrf_token() if (csrf_token is defined) else "" }}' },
+        body: JSON.stringify({ comment_id: id })
+      }).then(r => r.json()).then(data => {
+        if(data.success){
+          document.getElementById('likes-' + id).textContent = data.likes;
+        } else if(data.login_required){
+          alert('Please login to like comments.');
+        }
+      }).catch(console.error);
+    });
+  });
+});
+</script>
+{% endblock %}

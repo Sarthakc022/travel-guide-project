@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}My Notes{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <h2 class="mb-4 text-center">📝 Your Notes</h2>
+
+    <!-- Add Note Form -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h4>Add a New Note</h4>
+
+            <form method="POST" action="/notes">
+                <div class="form-group mt-3">
+                    <label>Title</label>
+                    <input type="text" name="title" class="form-control" placeholder="Enter note title" required>
+                </div>
+
+                <div class="form-group mt-3">
+                    <label>Your Note</label>
+                    <textarea name="note" class="form-control" placeholder="Write something..." rows="4" required></textarea>
+                </div>
+
+                <div class="form-group mt-3">
+                    <label>Attach to a Destination (Optional)</label>
+                    <select name="destination_id" class="form-control">
+                        <option value="">-- Select Destination --</option>
+                        {% for dest in destinations %}
+                            <option value="{{ dest.id }}">{{ dest.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <button class="btn btn-primary mt-3">Add Note</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notes List -->
+    <h4>Your Saved Notes</h4>
+
+    {% if notes %}
+        {% for note in notes %}
+        <div class="card mb-3 shadow-sm">
+            <div class="card-body">
+                <h5>{{ note.title }}</h5>
+                <p>{{ note.note }}</p>
+
+                {% if note.destination %}
+                <p>
+                    <strong>Related Destination:</strong>
+                    <a href="/destination/{{ note.destination.id }}">
+                        {{ note.destination.name }}
+                    </a>
+                </p>
+                {% endif %}
+
+                <small class="text-muted">
+                    Created: {{ note.created_at.strftime('%Y-%m-%d %H:%M') }}
+                </small>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p>You have no notes yet. Start adding some!</p>
+    {% endif %}
+
+</div>
+{% endblock %}

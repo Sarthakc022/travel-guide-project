@@ -1,0 +1,292 @@
+{% extends "base.html" %}
+
+{% block title %}{{ checklist.checklist_name }} - ExploreIndia{% endblock %}
+
+{% block extra_css %}
+<style>
+    .checklist-container {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+    
+    .checklist-header {
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: white;
+        padding: 30px;
+    }
+    
+    .checklist-section {
+        border-bottom: 1px solid #e9ecef;
+        padding: 25px;
+    }
+    
+    .checklist-item {
+        display: flex;
+        align-items: center;
+        padding: 12px 0;
+        border-bottom: 1px solid #f8f9fa;
+    }
+    
+    .checklist-item.checked {
+        opacity: 0.7;
+        text-decoration: line-through;
+        color: #6c757d;
+    }
+    
+    .progress-container {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 30px;
+    }
+    
+    @media print {
+        .no-print { display: none !important; }
+        .btn { display: none !important; }
+        .checklist-container { box-shadow: none; border: 1px solid #ddd; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4 pt-3">
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="display-5 fw-bold text-gradient">{{ checklist.checklist_name or "My Checklist" }}</h1>
+            <p class="lead text-muted">Your saved packing checklist</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="checklist-container">
+                <div class="checklist-header">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h3 class="mb-2">{{ checklist.checklist_name or "My Checklist" }}</h3>
+                            <p class="mb-0">
+                                {{ checklist.destination_type|title if checklist.destination_type else "No type" }} • 
+                                {{ checklist.season|title if checklist.season else "No season" }}
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <div class="btn-group no-print">
+                                <a href="{{ url_for('checklist') }}" class="btn btn-light">
+                                    <i class="fas fa-arrow-left me-2"></i>Back
+                                </a>
+                                <button class="btn btn-light" onclick="window.print()">
+                                    <i class="fas fa-print me-2"></i>Print
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progress Section -->
+                <div class="progress-container">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h5 class="mb-2">Packing Progress</h5>
+                            <div class="progress" style="height: 12px;">
+                                {% set checked_count = checklist.items|selectattr('checked')|list|length %}
+                                {% set total_count = checklist.items|length %}
+                                {% set progress = (checked_count / total_count * 100) if total_count > 0 else 0 %}
+                                <div class="progress-bar bg-success" role="progressbar" style="width: {{ progress }}%"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <span>{{ "%.0f"|format(progress) }}% Complete</span>
+                        </div>
+                    </div>
+                    <div class="row text-center mt-3">
+                        <div class="col-4">
+                            <h4 class="text-primary mb-0">{{ total_count }}</h4>
+                            <small class="text-muted">Total Items</small>
+                        </div>
+                        <div class="col-4">
+                            <h4 class="text-success mb-0">{{ checked_count }}</h4>
+                            <small class="text-muted">Packed</small>
+                        </div>
+                        <div class="col-4">
+                            <h4 class="text-warning mb-0">{{ total_count - checked_count }}</h4>
+                            <small class="text-muted">Remaining</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Checklist Items by Category -->
+                {% if checklist.items %}
+                    {% set items_by_category = {} %}
+                    {% for item in checklist.items %}
+                        {% if item.category not in items_by_category %}
+                            {% set _ = items_by_category.update({item.category: []}) %}
+                        {% endif %}
+                        {% set _ = items_by_category[item.category].append(item) %}
+                    {% endfor %}
+
+                    {% for category, items in items_by_category.items() %}
+                    <div class="checklist-section">
+                        <h5 class="mb-3">
+                            <i class="{{ get_category_icon(category) }} me-2"></i>
+                            {{ get_category_title(category) }}
+                        </h5>
+                        <div class="checklist-items">
+                            {% for item in items %}
+                            <div class="checklist-item {% if item.checked %}checked{% endif %}" data-item-id="{{ item.id }}">
+                                <input type="checkbox" 
+                                       id="item-{{ item.id }}" 
+                                       {% if item.checked %}checked{% endif %}
+                                       onchange="updateItemStatus({{ item.id }}, this.checked)"
+                                       style="transform: scale(1.3); margin-right: 15px;">
+                                <label for="item-{{ item.id }}" class="flex-grow-1">
+                                    {{ item.item_name }}
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No items in this checklist</h5>
+                        <p class="text-muted">Items from this checklist may have been cleared</p>
+                    </div>
+                {% endif %}
+
+                <!-- Actions -->
+                <div class="checklist-section no-print">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <button class="btn btn-outline-primary w-100" onclick="checkAllItems()">
+                                <i class="fas fa-check-circle me-2"></i>Check All
+                            </button>
+                        </div>
+                        <div class="col-md-4">
+                            <button class="btn btn-outline-secondary w-100" onclick="uncheckAllItems()">
+                                <i class="fas fa-times-circle me-2"></i>Uncheck All
+                            </button>
+                        </div>
+                        <div class="col-md-4">
+                            <form method="POST" action="{{ url_for('delete_checklist', checklist_id=checklist.id) }}" class="d-inline w-100">
+                                <button type="submit" class="btn btn-outline-danger w-100" onclick="return confirm('Delete this checklist?')">
+                                    <i class="fas fa-trash me-2"></i>Delete
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <div class="card shadow-soft no-print">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Checklist Info</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <h6>📅 Created</h6>
+                        <small class="text-muted">{{ checklist.created_at.strftime('%B %d, %Y') }}</small>
+                    </div>
+                    <div class="mb-3">
+                        <h6>🎯 Destination Type</h6>
+                        <small class="text-muted">{{ checklist.destination_type|title if checklist.destination_type else "Not specified" }}</small>
+                    </div>
+                    <div class="mb-3">
+                        <h6>🌤️ Season</h6>
+                        <small class="text-muted">{{ checklist.season|title if checklist.season else "Not specified" }}</small>
+                    </div>
+                    {% if checklist.items %}
+                        {% set checked_count = checklist.items|selectattr('checked')|list|length %}
+                        {% set total_count = checklist.items|length %}
+                        <div class="mb-3">
+                            <h6>📊 Progress</h6>
+                            <small class="text-muted">{{ checked_count }}/{{ total_count }} items packed</small>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card shadow-soft no-print mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-lightbulb me-2"></i>Packing Tips</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-2">
+                        <small><strong>Roll clothes</strong> to save space and prevent wrinkles</small>
+                    </div>
+                    <div class="mb-2">
+                        <small><strong>Pack heavy items</strong> at the bottom of your luggage</small>
+                    </div>
+                    <div class="mb-2">
+                        <small><strong>Keep essentials</strong> in your carry-on bag</small>
+                    </div>
+                    <div>
+                        <small><strong>Use packing cubes</strong> for better organization</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function updateItemStatus(itemId, checked) {
+    fetch(`/checklist/{{ checklist.id }}/update`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            item_id: itemId,
+            checked: checked
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const itemElement = document.querySelector(`[data-item-id="${itemId}"]`);
+            if (checked) {
+                itemElement.classList.add('checked');
+            } else {
+                itemElement.classList.remove('checked');
+            }
+            // Reload to update progress
+            setTimeout(() => location.reload(), 500);
+        } else {
+            alert('Error updating item status');
+            location.reload();
+        }
+    })
+    .catch(error => {
+        console.error('Error updating item:', error);
+        alert('Error updating item status');
+        location.reload();
+    });
+}
+
+function checkAllItems() {
+    document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+        if (!checkbox.checked) {
+            checkbox.checked = true;
+            checkbox.dispatchEvent(new Event('change'));
+        }
+    });
+}
+
+function uncheckAllItems() {
+    document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+        if (checkbox.checked) {
+            checkbox.checked = false;
+            checkbox.dispatchEvent(new Event('change'));
+        }
+    });
+}
+</script>
+{% endblock %}

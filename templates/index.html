@@ -1,0 +1,385 @@
+{% extends "base.html" %}
+
+{% block title %}Discover Incredible Destinations - ExploreIndia{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-section {
+        background: linear-gradient(rgba(29, 53, 87, 0.8), rgba(29, 53, 87, 0.9)), 
+                    url('https://images.unsplash.com/photo-1488646953014-85cb44e25828?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80');
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        height: 100vh;
+        color: white;
+        display: flex;
+        align-items: center;
+        margin-top: -76px;
+    }
+    
+    .stats-counter {
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        border-radius: 20px;
+        padding: 40px 20px;
+        color: white;
+        text-align: center;
+    }
+    
+    .category-card {
+        transition: all 0.3s ease;
+        border: none;
+        border-radius: 15px;
+        padding: 30px 20px;
+        text-align: center;
+        height: 100%;
+    }
+    
+    .category-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+    }
+    
+    .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 30px;
+        margin-top: 50px;
+    }
+    
+    .quick-links {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 20px;
+        padding: 40px;
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8 mx-auto text-center">
+                <h1 class="display-3 fw-bold mb-4 hero-content">Discover India's Incredible Diversity</h1>
+                <p class="lead mb-4 hero-content">From ancient heritage sites to breathtaking adventures, explore 100+ handpicked destinations with detailed guides and real traveler insights</p>
+                <div class="d-flex flex-wrap justify-content-center gap-3">
+                    <a href="{{ url_for('destinations') }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-map-marked-alt me-2"></i>Explore Destinations
+                    </a>
+                    <a href="{{ url_for('travel_tools') }}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-tools me-2"></i>Travel Tools
+                    </a>
+                    <a href="{{ url_for('featured_destinations') }}" class="btn btn-light btn-lg">
+                        <i class="fas fa-fire me-2"></i>Trending Now
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Quick Stats -->
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-3 col-6">
+                <div class="stats-counter">
+                    <h3 class="display-6 fw-bold">50+</h3>
+                    <p class="mb-0">Destinations</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stats-counter">
+                    <h3 class="display-6 fw-bold">20+</h3>
+                    <p class="mb-0">Heritage Sites</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stats-counter">
+                    <h3 class="display-6 fw-bold">15+</h3>
+                    <p class="mb-0">Adventure Spots</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stats-counter">
+                    <h3 class="display-6 fw-bold">24/7</h3>
+                    <p class="mb-0">Travel Support</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Destinations -->
+<section id="featured" class="py-5 bg-light">
+    <div class="container">
+        <div class="row mb-5">
+            <div class="col">
+                <h2 class="section-title fw-bold">🌟 Trending This Month</h2>
+                <p class="text-muted text-center">Most popular destinations loved by travelers</p>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            {% for destination in featured_destinations %}
+            <div class="col-lg-3 col-md-6">
+                <div class="card destination-card h-100">
+                    <div class="position-relative">
+                        {% if destination.image_url %}
+                        <img src="{{ destination.image_url }}" 
+                             class="destination-image" 
+                             alt="{{ destination.name }}"
+                             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        {% endif %}
+                        <div class="image-placeholder image-placeholder-small {% if destination.image_url %}d-none{% else %}d-flex{% endif %}">
+                            <div class="text-center w-100">
+                                <i class="fas fa-camera mb-2 d-block"></i>
+                                <small>{{ destination.name }}</small>
+                            </div>
+                        </div>
+                        <span class="country-badge badge bg-dark">{{ destination.country }}</span>
+                        <span class="category-badge badge bg-primary">{{ destination.category|title }}</span>
+                        {% if destination.heritage_site %}
+                        <span class="position-absolute bottom-0 start-0 badge heritage-badge m-2">UNESCO</span>
+                        {% endif %}
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">{{ destination.name }}</h5>
+                        <p class="card-text text-muted small">{{ destination.famous_for[:80] }}...</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="fas fa-map-marker-alt text-primary me-1"></i>
+                                <small class="text-muted">{{ destination.location }}</small>
+                            </div>
+                            <div class="rating">
+                                {% for i in range(5) %}
+                                    <i class="fas fa-star {% if i < destination.rating|int %}text-warning{% else %}text-muted{% endif %}"></i>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <a href="{{ url_for('destination_detail', id=destination.id) }}" class="btn btn-outline-primary w-100 btn-sm">
+                            Explore Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="text-center mt-4">
+            <a href="{{ url_for('featured_destinations') }}" class="btn btn-primary">
+                View All Trending Destinations <i class="fas fa-arrow-right ms-2"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Heritage Sites -->
+<section class="py-5">
+    <div class="container">
+        <div class="row mb-5">
+            <div class="col">
+                <h2 class="section-title fw-bold">🏛️ UNESCO Heritage Sites</h2>
+                <p class="text-muted text-center">Explore India's rich cultural and historical heritage</p>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            {% for destination in heritage_sites %}
+            <div class="col-lg-3 col-md-6">
+                <div class="card destination-card heritage-card h-100">
+                    <div class="position-relative">
+                        {% if destination.image_url %}
+                        <img src="{{ destination.image_url }}" 
+                             class="destination-image" 
+                             alt="{{ destination.name }}"
+                             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        {% endif %}
+                        <div class="image-placeholder image-placeholder-small {% if destination.image_url %}d-none{% else %}d-flex{% endif %}">
+                            <div class="text-center w-100">
+                                <i class="fas fa-landmark mb-2 d-block"></i>
+                                <small>{{ destination.name }}</small>
+                            </div>
+                        </div>
+                        <span class="country-badge badge bg-dark">{{ destination.country }}</span>
+                        <span class="category-badge badge heritage-badge">Heritage</span>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">{{ destination.name }}</h5>
+                        <p class="card-text text-muted small">{{ destination.famous_for[:80] }}...</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="fas fa-map-marker-alt text-primary me-1"></i>
+                                <small class="text-muted">{{ destination.location }}</small>
+                            </div>
+                            <div class="rating">
+                                {% for i in range(5) %}
+                                    <i class="fas fa-star {% if i < destination.rating|int %}text-warning{% else %}text-muted{% endif %}"></i>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <a href="{{ url_for('destination_detail', id=destination.id) }}" class="btn btn-outline-primary w-100 btn-sm">
+                            Explore Heritage
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="text-center mt-4">
+            <a href="{{ url_for('heritage_sites') }}" class="btn btn-heritage">
+                View All Heritage Sites <i class="fas fa-arrow-right ms-2"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Categories Grid -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row mb-5">
+            <div class="col text-center">
+                <h2 class="section-title fw-bold">Explore By Category</h2>
+                <p class="text-muted">Find your perfect travel experience</p>
+            </div>
+        </div>
+        
+        <div class="feature-grid">
+            <div class="category-card bg-white shadow-soft">
+                <div class="feature-icon">
+                    <i class="fas fa-landmark"></i>
+                </div>
+                <h4>Historical</h4>
+                <p class="text-muted">Ancient monuments, forts, and heritage sites</p>
+                <a href="{{ url_for('destinations') }}?category=historical" class="btn btn-outline-primary btn-sm">Explore</a>
+            </div>
+            
+            <div class="category-card bg-white shadow-soft">
+                <div class="feature-icon">
+                    <i class="fas fa-umbrella-beach"></i>
+                </div>
+                <h4>Beaches</h4>
+                <p class="text-muted">Pristine coastlines and tropical paradises</p>
+                <a href="{{ url_for('destinations') }}?category=beach" class="btn btn-outline-primary btn-sm">Explore</a>
+            </div>
+            
+            <div class="category-card bg-white shadow-soft">
+                <div class="feature-icon">
+                    <i class="fas fa-mountain"></i>
+                </div>
+                <h4>Mountains</h4>
+                <p class="text-muted">Majestic peaks and hill stations</p>
+                <a href="{{ url_for('destinations') }}?category=mountain" class="btn btn-outline-primary btn-sm">Explore</a>
+            </div>
+            
+            <div class="category-card bg-white shadow-soft">
+                <div class="feature-icon">
+                    <i class="fas fa-hiking"></i>
+                </div>
+                <h4>Adventure</h4>
+                <p class="text-muted">Thrilling activities and wildlife</p>
+                <a href="{{ url_for('adventure_destinations') }}" class="btn btn-outline-primary btn-sm">Explore</a>
+            </div>
+            
+            <div class="category-card bg-white shadow-soft">
+                <div class="feature-icon">
+                    <i class="fas fa-pray"></i>
+                </div>
+                <h4>Spiritual</h4>
+                <p class="text-muted">Temples, ashrams, and sacred sites</p>
+                <a href="{{ url_for('destinations') }}?category=spiritual" class="btn btn-outline-primary btn-sm">Explore</a>
+            </div>
+            
+            <div class="category-card bg-white shadow-soft">
+                <div class="feature-icon">
+                    <i class="fas fa-city"></i>
+                </div>
+                <h4>Cities</h4>
+                <p class="text-muted">Urban experiences and modern culture</p>
+                <a href="{{ url_for('destinations') }}?category=city" class="btn btn-outline-primary btn-sm">Explore</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Quick Links & Tools -->
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8">
+                <h2 class="section-title fw-bold">Plan Your Perfect Trip</h2>
+                <div class="row g-4 mt-4">
+                    <div class="col-md-6">
+                        <div class="card border-0 shadow-soft h-100">
+                            <div class="card-body text-center p-4">
+                                <i class="fas fa-list-check fa-3x text-primary mb-3"></i>
+                                <h5>Packing Checklist</h5>
+                                <p class="text-muted">Never forget essential items with our smart packing lists</p>
+                                <a href="{{ url_for('checklist') }}" class="btn btn-outline-primary">Create Checklist</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card border-0 shadow-soft h-100">
+                            <div class="card-body text-center p-4">
+                                <i class="fas fa-sticky-note fa-3x text-primary mb-3"></i>
+                                <h5>Travel Notes</h5>
+                                <p class="text-muted">Keep all your travel plans and ideas organized in one place</p>
+                                <a href="{{ url_for('notes') }}" class="btn btn-outline-primary">Take Notes</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="quick-links h-100">
+                    <h4 class="mb-4">Quick Access</h4>
+                    <div class="d-grid gap-3">
+                        <a href="{{ url_for('featured_destinations') }}" class="btn btn-light">
+                            <i class="fas fa-fire me-2"></i>Trending Destinations
+                        </a>
+                        <a href="{{ url_for('heritage_sites') }}" class="btn btn-light">
+                            <i class="fas fa-landmark me-2"></i>Heritage Sites
+                        </a>
+                        <a href="{{ url_for('adventure_destinations') }}" class="btn btn-light">
+                            <i class="fas fa-hiking me-2"></i>Adventure Spots
+                        </a>
+                        <a href="{{ url_for('travel_tools') }}" class="btn btn-light">
+                            <i class="fas fa-tools me-2"></i>Travel Tools
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-5 gradient-bg text-white">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h3 class="display-6 fw-bold mb-3">Ready to Start Your Journey?</h3>
+                <p class="lead mb-0">Join thousands of travelers discovering amazing destinations with our comprehensive guides and tools.</p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                {% if not current_user.is_authenticated %}
+                <a href="{{ url_for('register') }}" class="btn btn-light btn-lg px-4">
+                    Get Started Free <i class="fas fa-arrow-right ms-2"></i>
+                </a>
+                {% else %}
+                <a href="{{ url_for('destinations') }}" class="btn btn-light btn-lg px-4">
+                    Explore Destinations <i class="fas fa-arrow-right ms-2"></i>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
