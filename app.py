@@ -335,6 +335,8 @@ def destination_detail(id):
                            similar_destinations=similar_destinations)
 
 
+
+
 @app.route('/travel-tools')
 def travel_tools():
     return render_template('travel/tools.html')
